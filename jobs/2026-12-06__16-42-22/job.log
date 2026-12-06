@@ -1,0 +1,7 @@
+Inference credentials: 1 mappings across 1 trials
+claude-code / anthropic (1 trials): native authentication; base URL=unknown (configured/default); API format=anthropic_messages (agent_default)
+Skipping image OS validation for hb__5e76dc860e87065c67d285834d89c207: docker inspect returned 1
+Running command: apt-get update && apt-get install -y curl nodejs npm procps
+Trial bar_0001__h9hJEai failed: Agent setup timed out after 360.0 seconds
+Collecting main service artifacts
+Not retrying trial because the maximum number of retries has been reached

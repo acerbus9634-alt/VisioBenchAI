@@ -1,0 +1,26 @@
+# Secrets
+.env
+
+# Database
+backend/visio_bench.db
+*.db
+
+# Generated images (regenerated from seeds)
+generated_tasks/*
+!generated_tasks/.gitkeep
+
+# Harbor export output
+harbor_adapter/out/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+
+# Editors / OS
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store

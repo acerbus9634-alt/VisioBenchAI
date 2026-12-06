@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>VisioBench AI - Visual Task Factory</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="shell">
+    <!-- ===================== SIDEBAR (8 sections) ===================== -->
+    <aside class="sidebar">
+      <div class="brand">
+        <span class="brand-mark">VB</span>
+        <div>
+          <div class="brand-name">VisioBench AI</div>
+          <div class="brand-sub">Visual Task Factory</div>
+        </div>
+      </div>
+
+      <nav id="nav">
+        <button class="nav-item active" data-section="dashboard">1 · Dashboard</button>
+        <button class="nav-item" data-section="generate">2 · Generate Tasks</button>
+        <button class="nav-item" data-section="tasks">3 · Task Library</button>
+        <button class="nav-item" data-section="evaluate">4 · Evaluate</button>
+        <button class="nav-item" data-section="benchmark">5 · Benchmark</button>
+        <button class="nav-item" data-section="analytics">6 · Analytics</button>
+        <button class="nav-item" data-section="history">7 · History</button>
+        <button class="nav-item" data-section="info">8 · Project Info</button>
+      </nav>
+
+      <div class="sidebar-foot">
+        <div id="conn-dot" class="dot off"></div>
+        <div id="conn-text">checking API…</div>
+      </div>
+    </aside>
+
+    <!-- ===================== MAIN ===================== -->
+    <main class="main">
+      <div id="toast" class="toast hidden"></div>
+
+      <!-- 1. Dashboard -->
+      <section id="dashboard" class="panel active">
+        <header class="panel-head">
+          <h1>Dashboard</h1>
+          <button class="btn ghost" onclick="refreshAll()">Refresh</button>
+        </header>
+        <div class="cards" id="dash-cards"></div>
+
+        <div class="grid-2">
+          <div class="card">
+            <h3>Tasks by category</h3>
+            <div id="dash-categories" class="bars"></div>
+          </div>
+          <div class="card">
+            <h3>Latest evaluations</h3>
+            <div id="dash-recent" class="list"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. Generate -->
+      <section id="generate" class="panel">
+        <header class="panel-head"><h1>Generate Tasks</h1></header>
+
+        <div class="card">
+          <div class="form-row">
+            <label>Count <span id="gen-count-val">5</span> / 20
+              <input type="range" id="gen-count" min="1" max="20" value="5" />
+            </label>
+            <label>Difficulty
+              <select id="gen-difficulty">
+                <option value="easy">easy</option>
+                <option value="medium" selected>medium</option>
+                <option value="hard">hard</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="chips" id="gen-categories"></div>
+
+          <div class="form-actions">
+            <button class="btn primary" id="gen-btn">Generate</button>
+            <span class="hint">Every image is drawn from a stored spec; the answer is
+              computed from that same spec. Gemini never writes the answer.</span>
+          </div>
+        </div>
+
+        <div id="gen-results" class="cards"></div>
+      </section>
+
+      <!-- 3. Task Library -->
+      <section id="tasks" class="panel">
+        <header class="panel-head"><h1>Task Library</h1></header>
+
+        <div class="card toolbar">
+          <label>Category
+            <select id="flt-category"><option value="">all</option></select>
+          </label>
+          <label>Difficulty
+            <select id="flt-difficulty">
+              <option value="">all</option>
+              <option>easy</option><option>medium</option><option>hard</option>
+            </select>
+          </label>
+          <button class="btn" id="flt-apply">Apply</button>
+          <span class="hint" id="flt-count"></span>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div id="task-list" class="list tall"></div>
+          </div>
+          <div class="card" id="task-detail">
+            <p class="hint">Select a task to see its image, question and replay proof.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. Evaluate -->
+      <section id="evaluate" class="panel">
+        <header class="panel-head"><h1>Evaluate</h1></header>
+
+        <div class="card">
+          <div class="form-row">
+            <label>Task
+              <select id="ev-task"></select>
+            </label>
+            <label>Answered by
+              <select id="ev-model">
+                <option value="manual" selected>manual (type the answer)</option>
+                <option value="gemini">gemini</option>
+                <option value="mock">mock (clearly labelled as mocked)</option>
+              </select>
+            </label>
+          </div>
+
+          <div id="ev-preview" class="ev-preview"></div>
+
+          <label id="ev-answer-label">Your answer
+            <textarea id="ev-answer" rows="2" placeholder="e.g. Plums, or 42, or b, or true"></textarea>
+          </label>
+
+          <div class="form-actions">
+            <button class="btn primary" id="ev-btn">Run evaluation</button>
+            <span class="hint">The ground truth is revealed only inside the evaluation
+              result - never in the task list.</span>
+          </div>
+          <div id="ev-result"></div>
+        </div>
+      </section>
+
+      <!-- 5. Benchmark -->
+      <section id="benchmark" class="panel">
+        <header class="panel-head"><h1>Benchmark</h1></header>
+
+        <div class="card">
+          <div class="form-row">
+            <label>Tasks per category <span id="bm-per-val">5</span>
+              <input type="range" id="bm-per" min="1" max="20" value="5" />
+            </label>
+            <label>Difficulty
+              <select id="bm-difficulty">
+                <option>easy</option><option selected>medium</option><option>hard</option>
+              </select>
+            </label>
+            <label>Model
+              <select id="bm-model">
+                <option value="mock" selected>mock (labelled as mocked)</option>
+                <option value="gemini">gemini</option>
+              </select>
+            </label>
+          </div>
+          <div class="form-actions">
+            <button class="btn primary" id="bm-btn">Run benchmark</button>
+            <span class="hint">Generates and evaluates in one go, then stores every row.</span>
+          </div>
+          <div id="bm-result"></div>
+        </div>
+      </section>
+
+      <!-- 6. Analytics -->
+      <section id="analytics" class="panel">
+        <header class="panel-head"><h1>Analytics</h1></header>
+        <div class="cards" id="an-cards"></div>
+        <div class="grid-2">
+          <div class="card"><h3>Accuracy by category</h3><div id="an-category" class="bars"></div></div>
+          <div class="card"><h3>Accuracy by difficulty</h3><div id="an-difficulty" class="bars"></div></div>
+          <div class="card"><h3>Accuracy by model</h3><div id="an-model" class="bars"></div></div>
+          <div class="card"><h3>Raw counters</h3><div id="an-raw" class="list"></div></div>
+        </div>
+      </section>
+
+      <!-- 7. History -->
+      <section id="history" class="panel">
+        <header class="panel-head">
+          <h1>History</h1>
+          <button class="btn ghost" onclick="loadHistory()">Refresh</button>
+        </header>
+        <div class="card">
+          <div id="history-list" class="list tall"></div>
+        </div>
+      </section>
+
+      <!-- 8. Project Info -->
+      <section id="info" class="panel">
+        <header class="panel-head"><h1>Project Info</h1></header>
+        <div class="card">
+          <h3>The one idea</h3>
+          <p>Data comes first. The image is drawn from the data, the answer is computed
+             from the same data, and Gemini never touches the answer. Every task stores
+             its <code>seed</code> and <code>spec</code>: rerun them and you get the same
+             image and the same answer.</p>
+
+          <h3>Seven categories</h3>
+          <p id="info-categories"></p>
+
+          <h3>Evaluation rules (blueprint section 6)</h3>
+          <ul class="rules">
+            <li>Trim, lowercase, collapse spaces, strip trailing punctuation.</li>
+            <li>Text answers must match exactly after cleanup - never "contains".</li>
+            <li>Numeric answers use the first number, a small tolerance, zero for counts.</li>
+            <li>Multiple choice accepts the letter or the option text.</li>
+            <li>Boolean accepts true/yes and false/no.</li>
+            <li>Conflicting answers in one response are marked incorrect.</li>
+          </ul>
+
+          <h3>Harbor export</h3>
+          <p><strong>Harbor export implemented, not yet validated.</strong>
+             The <code>harbor_adapter/</code> module writes the task layout and is covered
+             by structure tests; re-check the field names against the official v0.25.x
+             documentation before submission.</p>
+
+          <h3>API</h3>
+          <p class="hint" id="info-health"></p>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
