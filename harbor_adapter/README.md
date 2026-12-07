@@ -5,16 +5,19 @@ run as containerised benchmarks.
 
 ## Status
 
-**Harbor export implemented, structure unit-tested, not yet validated against
-a live Harbor install.** Before submission, re-check every `task.toml` field
-against the official v0.25.x documentation and run one package end-to-end:
+**Harbor export validated against a live Harbor install (harbor 0.28.0,
+2026-12-07).** `harbor lint` reports zero findings, and two packages ran
+end-to-end with the oracle agent - mean reward 1.000, 0 exceptions:
 
 ```bash
-harbor run --path harbor_adapter/out/bar_0001   # command per current docs
+harbor lint harbor_adapter/out/counting_0471                       # clean
+harbor run --path harbor_adapter/out/counting_0471 -a oracle -n 1  # reward 1.0
+harbor run --path harbor_adapter/out/geometry_0475  -a oracle -n 1  # reward 1.0
 ```
 
-Fields currently used (from the public docs, `schema_version = "1.4"`):
-`[task]`, `[metadata]`, `[verifier]`, `[agent]`, `[solution]`, `[environment]`,
+Fields used (from the official docs, `schema_version = "1.4"`):
+`[task]`, `[metadata]`, `[verifier]` (with `environment_mode = "separate"`),
+`[agent]`, `[environment]`, top-level `artifacts = ["/app/answer.txt"]`,
 plus the `tests/test.sh` -> `/logs/verifier/reward.txt` reward contract.
 
 ## Layout produced

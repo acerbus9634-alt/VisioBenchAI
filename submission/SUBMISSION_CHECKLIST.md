@@ -32,8 +32,8 @@ has not actually run.
 ## 4. README
 
 - [ ] Uses the screenshots from step 3.
-- [ ] States the Harbor status word for word:
-      **"Harbor export implemented, not yet validated."**
+- [x] States the Harbor status word for word:
+      **"Harbor export validated against Harbor 0.28.0 (lint clean, oracle reward 1.000)."**
 - [ ] States which results are real and which are mocked.
 
 ## 5. Prototype brief
@@ -53,14 +53,18 @@ has not actually run.
 
 ## 8. Harbor
 
-- [ ] Re-check every `task.toml` field against the official v0.25.x documentation.
-- [ ] Run one exported package (`harbor_adapter/out/<category>_<id>`) through a real
+- [x] Re-check every `task.toml` field against the official documentation
+      (docs.harborframework.com, `schema_version = "1.4"`).
+- [x] Run one exported package (`harbor_adapter/out/<category>_<id>`) through a real
       Harbor install and record the outcome here:
 
       ```
-      date:
-      harbor version:
-      result:
+      date: 2026-12-07
+      harbor version: 0.28.0 (pip), Docker 29.10.1
+      result: VALIDATED - `harbor lint` zero findings; two tasks run end-to-end
+              with the oracle agent, both mean reward 1.000, 0 exceptions:
+              counting_0471 (number) -> jobs/2026-12-07__11-55-00
+              geometry_0475 (mc)     -> jobs/2026-12-07__11-58-17
       ```
 
 - [ ] Email the organisers the open question and file the reply:

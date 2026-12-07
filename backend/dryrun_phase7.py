@@ -90,7 +90,10 @@ check("analytics partitions sum", an["evaluations"]["correct"] + an["evaluations
       + an["evaluations"]["errors"] == an["evaluations"]["total"])
 
 # 10. Harbor export of a real task
-sys.path.insert(0, ".")
+from pathlib import Path
+
+# project root = backend/.. (works from any working directory)
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from harbor_adapter.export import export_from_db  # noqa: E402
 
 folder = export_from_db(first)

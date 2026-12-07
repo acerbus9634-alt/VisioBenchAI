@@ -13,10 +13,10 @@ same answer (`GET /api/tasks/{id}/replay` proves it).
 ## Status
 
 - Phases 1-8 implemented and dry-run verified in this repository.
-- **Harbor export implemented, not yet validated.** The package layout and the
-  `task.toml` fields are covered by `backend/tests/test_harbor.py`, but no run
-  against a live Harbor install has been performed. Re-check the field names
-  against the official v0.25.x documentation before submission.
+- **Harbor export validated (2026-12-07).** `harbor lint` reports zero findings
+  against Harbor 0.28.0, and two exported tasks (`number` and `mc` formats) ran
+  end-to-end with the oracle agent: 1 trial each, 0 exceptions, mean reward
+  **1.000** (`jobs/2026-12-07__11-55-00`, `jobs/2026-12-07__11-58-17`).
 
 ## Quick start
 

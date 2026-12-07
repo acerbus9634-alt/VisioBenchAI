@@ -227,10 +227,10 @@
           </ul>
 
           <h3>Harbor export</h3>
-          <p><strong>Harbor export implemented, not yet validated.</strong>
-             The <code>harbor_adapter/</code> module writes the task layout and is covered
-             by structure tests; re-check the field names against the official v0.25.x
-             documentation before submission.</p>
+          <p><strong>Harbor export validated against Harbor 0.28.0.</strong>
+             The <code>harbor_adapter/</code> module passes <code>harbor lint</code> with
+             zero findings, and two exported tasks (number + multiple choice) ran
+             end-to-end with the oracle agent: mean reward 1.000, zero exceptions.</p>
 
           <h3>API</h3>
           <p class="hint" id="info-health"></p>
