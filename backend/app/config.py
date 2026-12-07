@@ -16,7 +16,7 @@ ROOT = Path(__file__).resolve().parents[2]
 load_dotenv(ROOT / ".env")
 
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "").strip()
-GEMINI_MODEL = os.getenv("GEMINI_MODEL", "").strip() or "gemini-2.5-flash"
+GEMINI_MODEL = os.getenv("GEMINI_MODEL", "").strip() or "gemini-3.8-flash"
 
 DB_PATH = Path(os.getenv("VISIOBENCH_DB", str(ROOT / "backend" / "visio_bench.db")))
 IMAGES_DIR = Path(os.getenv("VISIOBENCH_IMAGES_DIR", str(ROOT / "generated_tasks")))

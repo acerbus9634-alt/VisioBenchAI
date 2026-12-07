@@ -297,9 +297,46 @@ async function renderEvalPreview() {
     <div class="hidden-answer">Format: ${esc(t.question_format)} · the answer appears only in the result.</div>`;
 }
 
-async function runEvaluation() {
+async function runGeminiEvaluation() {
   const id = $("ev-task").value;
   if (!id) { toast("Select a task first.", true); return; }
+
+  const btn = $("ev-gemini-btn");
+  btn.disabled = true;
+  btn.textContent = "Asking Gemini…";
+  try {
+    const ev = await api("/api/evaluations", {
+      method: "POST",
+      body: JSON.stringify({ task_id: Number(id), model_name: "gemini" })
+    });
+    $("ev-result").innerHTML = `
+      <div class="result-box ${ev.is_correct ? "good" : "bad"}">
+        ${verdictOf(ev.is_correct, ev.error_message)}
+        <dl>
+          <dt>Answered by</dt><dd>gemini (${esc(health?.gemini_model || "gemini-2.5-flash")})</dd>
+          <dt>Model response</dt><dd>${ev.model_response ? esc(ev.model_response) : `<span class="hint">${esc(ev.error_message || "no response")}</span>`}</dd>
+          <dt>Ground truth</dt><dd><strong>${esc(ev.ground_truth)}</strong></dd>
+          <dt>Task</dt><dd>#${ev.task_id} · ${esc(ev.category)} · ${esc(ev.difficulty)} · ${esc(ev.question_format)}</dd>
+        </dl>
+      </div>`;
+    toast(ev.is_correct ? "Gemini answered correctly!" : "Gemini answered incorrectly.");
+    loadHealth();
+  } catch (err) {
+    toast(err.message, true);
+    $("ev-result").innerHTML = `
+      <div class="result-box bad">
+        <span class="verdict err">Gemini Request Failed</span>
+        <p style="margin-top:10px; color: var(--bad);">${esc(err.message)}</p>
+        <p class="hint">Check that GEMINI_API_KEY is set correctly in your root .env file and that your network can reach the Google Gemini API.</p>
+      </div>`;
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "Ask Gemini & Evaluate";
+  }
+}
+
+async function runEvaluation() {
+  const id = $("ev-task").value;
   const model = $("ev-model").value;
   const payload = { task_id: Number(id), model_name: model };
   if (model === "manual") payload.model_response = $("ev-answer").value;
@@ -443,6 +480,7 @@ bindRange("bm-per", "bm-per-val");
 $("gen-btn").addEventListener("click", generateTasks);
 $("flt-apply").addEventListener("click", loadTasks);
 $("ev-btn").addEventListener("click", runEvaluation);
+$("ev-gemini-btn").addEventListener("click", runGeminiEvaluation);
 $("bm-btn").addEventListener("click", runBenchmark);
 $("ev-task").addEventListener("change", renderEvalPreview);
 $("ev-model").addEventListener("change", () => {

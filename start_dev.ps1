@@ -29,6 +29,16 @@ if (-not (Test-Path $frontend)) {
     exit 1
 }
 
+# Free the port if another (usually stale) server is holding it.
+$busy = Get-NetTCPConnection -LocalPort $Port -State Listen -ErrorAction SilentlyContinue
+if ($busy) {
+    $owner = $busy.OwningProcess | Select-Object -First 1
+    $proc = Get-Process -Id $owner -ErrorAction SilentlyContinue
+    Write-Host "Port $Port is already in use by PID $owner ($($proc.ProcessName)) - stopping it..." -ForegroundColor Yellow
+    Stop-Process -Id $owner -Force -ErrorAction SilentlyContinue
+    Start-Sleep -Seconds 1
+}
+
 Write-Host "Starting VisioBench AI on http://$Host_`:$Port" -ForegroundColor Cyan
 Write-Host "Dashboard:   http://$Host_`:$Port/" -ForegroundColor Cyan
 Write-Host "Health:      http://$Host_`:$Port/api/health" -ForegroundColor Cyan
