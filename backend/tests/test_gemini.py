@@ -80,6 +80,49 @@ def test_gemini_rate_limit_message(tmp_path):
     assert "429" in str(exc.value) and "rate limit" in str(exc.value).lower()
 
 
+def test_gemini_retries_transient_503_then_succeeds(tmp_path):
+    calls = {"n": 0}
+
+    def handler(request):
+        calls["n"] += 1
+        if calls["n"] < 3:
+            return httpx.Response(503, text="high demand")
+        return httpx.Response(200, json=_ok_payload("61"))
+
+    adapter = GeminiAdapter(api_key="k", model="m",
+                            transport=httpx.MockTransport(handler),
+                            retry_backoff=0)
+    assert adapter.answer(_png(tmp_path), "q") == "61"
+    assert calls["n"] == 3  # two retries, then success
+
+
+def test_gemini_503_gives_up_with_clear_error(tmp_path):
+    def handler(request):
+        return httpx.Response(503, text="still overloaded")
+
+    adapter = GeminiAdapter(api_key="k", model="m",
+                            transport=httpx.MockTransport(handler),
+                            retries=1, retry_backoff=0)
+    with pytest.raises(AdapterError) as exc:
+        adapter.answer(_png(tmp_path), "q")
+    assert "503" in str(exc.value)
+
+
+def test_gemini_rate_limit_is_not_retried(tmp_path):
+    calls = {"n": 0}
+
+    def handler(request):
+        calls["n"] += 1
+        return httpx.Response(429, text="quota")
+
+    adapter = GeminiAdapter(api_key="k", model="m",
+                            transport=httpx.MockTransport(handler),
+                            retry_backoff=0)
+    with pytest.raises(AdapterError):
+        adapter.answer(_png(tmp_path), "q")
+    assert calls["n"] == 1  # daily quota: retrying is pointless
+
+
 def test_gemini_http_error_message(tmp_path):
     def handler(request):
         return httpx.Response(400, text="bad request body")

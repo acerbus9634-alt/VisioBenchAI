@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import base64
 import mimetypes
+import time
 from pathlib import Path
 
 import httpx
@@ -13,15 +14,22 @@ from .base import AdapterError, ModelAdapter
 
 API_ROOT = "https://generativelanguage.googleapis.com/v1beta"
 
+# Google-side overload ("high demand") is temporary - worth a short retry.
+# 429 (daily quota) is NOT retried: it never clears in seconds.
+TRANSIENT_STATUS = (502, 503, 504)
+
 
 class GeminiAdapter(ModelAdapter):
     name = "gemini"
 
     def __init__(self, api_key: str | None = None, model: str | None = None,
-                 timeout: float = 60.0, transport: httpx.BaseTransport | None = None):
+                 timeout: float = 60.0, transport: httpx.BaseTransport | None = None,
+                 retries: int = 2, retry_backoff: float = 2.0):
         self.api_key = (config.GEMINI_API_KEY if api_key is None else (api_key or "")).strip()
         self.model = (config.GEMINI_MODEL if model is None else (model or "")).strip()
         self.timeout = timeout
+        self.retries = max(0, int(retries))
+        self.retry_backoff = float(retry_backoff)
         self._transport = transport  # injected in tests, never in production
 
     def is_configured(self) -> bool:
@@ -56,15 +64,22 @@ class GeminiAdapter(ModelAdapter):
         url = f"{API_ROOT}/models/{self.model}:generateContent"
         headers = {"x-goog-api-key": self.api_key}
 
-        try:
-            with httpx.Client(timeout=self.timeout, transport=self._transport) as client:
-                response = client.post(url, json=payload, headers=headers)
-        except httpx.TimeoutException:
-            raise AdapterError(f"Gemini request timed out after {self.timeout}s.")
-        except httpx.HTTPError as exc:
-            raise AdapterError(
-                f"Network error calling Gemini: {type(exc).__name__}: {exc}"
-            )
+        response = None
+        for attempt in range(self.retries + 1):
+            try:
+                with httpx.Client(timeout=self.timeout, transport=self._transport) as client:
+                    response = client.post(url, json=payload, headers=headers)
+            except httpx.TimeoutException:
+                raise AdapterError(f"Gemini request timed out after {self.timeout}s.")
+            except httpx.HTTPError as exc:
+                raise AdapterError(
+                    f"Network error calling Gemini: {type(exc).__name__}: {exc}"
+                )
+            if response.status_code in TRANSIENT_STATUS and attempt < self.retries:
+                if self.retry_backoff > 0:
+                    time.sleep(self.retry_backoff * (attempt + 1))
+                continue
+            break
 
         if response.status_code == 429:
             raise AdapterError("Gemini rate limit reached (HTTP 429). Wait a moment and retry.")
