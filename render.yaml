@@ -1,0 +1,16 @@
+# Render blueprint - fixes "Could not import module 'main'".
+# The FastAPI app lives in backend/app/main.py, not at the repo root.
+services:
+  - type: web
+    name: visiobench-ai
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/health
+    envVars:
+      # Set the real key in the Render dashboard (never committed to git).
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GEMINI_MODEL
+        value: gemini-3.8-flash
