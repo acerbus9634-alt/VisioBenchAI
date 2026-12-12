@@ -23,11 +23,11 @@ class GeminiAdapter(ModelAdapter):
     name = "gemini"
 
     def __init__(self, api_key: str | None = None, model: str | None = None,
-                 timeout: float = 60.0, transport: httpx.BaseTransport | None = None,
+                 timeout: float | None = None, transport: httpx.BaseTransport | None = None,
                  retries: int = 2, retry_backoff: float = 2.0):
         self.api_key = (config.GEMINI_API_KEY if api_key is None else (api_key or "")).strip()
         self.model = (config.GEMINI_MODEL if model is None else (model or "")).strip()
-        self.timeout = timeout
+        self.timeout = config.GEMINI_TIMEOUT if timeout is None else float(timeout)
         self.retries = max(0, int(retries))
         self.retry_backoff = float(retry_backoff)
         self._transport = transport  # injected in tests, never in production

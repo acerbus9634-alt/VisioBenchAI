@@ -17,6 +17,8 @@ load_dotenv(ROOT / ".env")
 
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "").strip()
 GEMINI_MODEL = os.getenv("GEMINI_MODEL", "").strip() or "gemini-3.8-flash"
+# Per-request timeout; 3.8-flash can take ~50s under load, so 60 was too tight.
+GEMINI_TIMEOUT = float(os.getenv("GEMINI_TIMEOUT", "").strip() or 150)
 
 DB_PATH = Path(os.getenv("VISIOBENCH_DB", str(ROOT / "backend" / "visio_bench.db")))
 IMAGES_DIR = Path(os.getenv("VISIOBENCH_IMAGES_DIR", str(ROOT / "generated_tasks")))

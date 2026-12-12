@@ -14,13 +14,16 @@ has not actually run.
 
 ## 2. Benchmark run
 
-- [ ] Start the app: `.\start_dev.ps1`.
-- [ ] Run a real benchmark (for example 10 tasks per category) evaluated with Gemini.
+- [x] Start the app: `.\start_dev.ps1`.
+- [x] Run a real benchmark (for example 10 tasks per category) evaluated with Gemini.
       Requires `GEMINI_API_KEY` in `.env`.
-- [ ] Save the numbers (accuracy per category/difficulty/model) into this folder as
+      **Done 2026-12-12: 2 x 7 categories = 14 tasks, medium, `gemini-3.8-flash`,
+      14/14 correct, 0 errors, 100% accuracy (see `benchmark_results.md`).**
+- [x] Save the numbers (accuracy per category/difficulty/model) into this folder as
       `benchmark_results.md`.
 - [ ] If the Gemini call cannot be run, run it with `model_name = "mock"` and label the
       numbers **mocked** in every table. Never present mocked numbers as model results.
+      (Not needed - the real run succeeded.)
 
 ## 3. Screenshots
 
