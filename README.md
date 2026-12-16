@@ -12,11 +12,20 @@ same answer (`GET /api/tasks/{id}/replay` proves it).
 
 ## Status
 
-- Phases 1-8 implemented and dry-run verified in this repository.
-- **Harbor export validated (2026-12-07).** `harbor lint` reports zero findings
-  against Harbor 0.28.0, and two exported tasks (`number` and `mc` formats) ran
-  end-to-end with the oracle agent: 1 trial each, 0 exceptions, mean reward
-  **1.000** (`jobs/2026-12-07__11-55-00`, `jobs/2026-12-07__11-58-17`).
+- Phases 1-10 implemented and dry-run verified in this repository
+  (154 pytest tests green).
+- **Real Gemini benchmark (2026-12-12): 14/14 correct, 100% accuracy** on
+  medium difficulty across all 7 categories, 0 API errors - real
+  `gemini-3.8-flash` calls, not mocked. Numbers in
+  `submission/benchmark_results.md`.
+- **Harbor export validated (2026-12-07, re-verified 2026-12-16).**
+  `harbor lint` reports zero findings against Harbor 0.28.0, and exported
+  tasks (`number` and `mc` formats) ran end-to-end with the oracle agent:
+  **4/4 runs, reward 1.000 each, 0 exceptions**
+  (`jobs/2026-12-07__*`, `jobs/2026-12-16__*`).
+- **Live Gemini call recorded (2026-12-16):** correct answer in 22s,
+  engine-verified - see `submission/VALIDATION_LOG.md` for the commands and
+  results of every check.
 
 ## Quick start
 
@@ -35,6 +44,20 @@ copy .env.example .env
 # open http://127.0.0.1:8000
 ```
 
+## Deploy (Render)
+
+`render.yaml` pins the build/start commands (the app lives in `backend/`, so
+the root `main.py` shim makes Render's default `uvicorn main:app` work):
+
+- Build: `pip install -r requirements.txt`
+- Start: `uvicorn main:app --host 0.0.0.0 --port $PORT`
+- Health: `/api/health`
+- Set `GEMINI_API_KEY` in the Render dashboard (never committed); `GEMINI_MODEL`
+  defaults to `gemini-3.8-flash`.
+
+`start_dev.cmd` is a double-click launcher that bypasses the PowerShell
+execution policy and frees a busy port 8000.
+
 ## Layout
 
 ```
@@ -49,13 +72,20 @@ VisioBenchAI/
 │   │       ├── ground_truth.py
 │   │       ├── evaluator.py
 │   │       └── model_adapters/ base.py, gemini.py, mock.py
-│   ├── tests/              pytest suite
+│   ├── tests/              pytest suite (154 tests)
 │   ├── dryrun_phase2.py    generators end-to-end check
-│   └── dryrun_phase3.py    API flow end-to-end check
+│   ├── dryrun_phase3.py    API flow end-to-end check
+│   ├── dryrun_phase7.py    31 HTTP smoke checks (server must be running)
+│   └── run_real_benchmark.py   real Gemini benchmark -> submission/
 ├── frontend/               index.html, style.css, app.js (plain, no build step)
-├── harbor_adapter/         export.py + README.md
+├── harbor_adapter/         export.py + README.md (validated, see its README)
 ├── generated_tasks/        images (git-ignored, reproducible from seeds)
-├── submission/              SUBMISSION_CHECKLIST.md
+├── submission/             SUBMISSION_CHECKLIST.md, VALIDATION_LOG.md,
+│                           benchmark_results.md
+├── main.py                 Render entrypoint shim (uvicorn main:app)
+├── render.yaml             Render blueprint (build/start/health/env)
+├── start_dev.ps1           dev launcher (frees busy port)
+├── start_dev.cmd           double-click launcher (bypasses PS policy)
 └── requirements.txt
 ```
 
@@ -110,8 +140,20 @@ the same spec, the same spec produces byte-identical image bytes, and the
 ground truth is recomputed from that spec. Ambiguous specs (tied maximums,
 tied positions, ambiguous drops) are rejected at generation time.
 
-## What is not verified yet
+## Verification record
 
-- Harbor packages have not been executed by a real Harbor install.
-- No live Gemini call has been recorded in this repository yet (no API key in
-  the environment). The adapter is covered by mocked transport tests.
+Everything below actually ran; commands and raw outputs live in the repo:
+
+- **Tests:** 154/154 pytest green (`backend/tests`).
+- **Dry runs:** phase 2 (21 generator combos), phase 3 (API flow), phase 7
+  (31 live HTTP checks incl. Harbor package export) - all pass.
+- **Real benchmark:** `submission/benchmark_results.md` - 14/14 correct,
+  100% on medium, 0 errors, per-category table included. Rebuild any time with
+  `python backend/run_real_benchmark.py --from-db` (no quota used).
+- **Harbor:** `harbor lint` clean + oracle runs at reward 1.000 (Dec 7 and
+  Dec 16) - evidence in `jobs/2026-12-07__*`, `jobs/2026-12-16__*`.
+- **Live Gemini call:** `submission/VALIDATION_LOG.md` - real answer,
+  engine-verified, with latency and exact commands.
+- **Mocked vs real:** `mock` replies are always prefixed `[MOCKED RESPONSE]`;
+  only `gemini` results are presented as model results, and every table names
+  the model it used.
